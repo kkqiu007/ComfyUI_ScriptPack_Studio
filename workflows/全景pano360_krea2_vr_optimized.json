@@ -1,0 +1,823 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "Krea2RedMix3.0-fp8-scaled-ComfyUI.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {
+      "title": "Load Diffusion Model (Krea 2 底模，可换 krea2_turbo_fp8_scaled.safetensors)"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "Load Text Encoder (Qwen3-VL 4B for Krea 2)"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "_meta": {
+      "title": "Load VAE (Qwen Image VAE for Krea 2)"
+    }
+  },
+  "4": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "lora_name": "krea2_t2i_360_erp_lora_v1.safetensors",
+      "strength_model": 1.0
+    },
+    "_meta": {
+      "title": "360 LoRA (HuggingFace: mickmumpitz/Krea2-360-ERP-LoRAs)"
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "text": "img-txt-2-360 A full 360 degree equirectangular panorama in 2:1 spherical projection, interior of a traditional Chinese courtyard hall at dusk, viewer standing in the center of the room, dark wooden pillars and lattice windows with paper screens on all surrounding walls, exposed wooden beam ceiling overhead, grey stone tile floor underfoot, two red lanterns casting soft warm light, photoreal, sharp details, seamless wrap, level horizon"
+    },
+    "_meta": {
+      "title": "正向提示词（保留开头触发词 img-txt-2-360，只改场景描述）"
+    }
+  },
+  "6": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "负向条件置零（Krea 2 CFG=1 标准用法）"
+    }
+  },
+  "7": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 2048,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "① 2:1 等距柱状全景画布 (2048x1024)"
+    }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "4",
+        0
+      ],
+      "seed": 42,
+      "steps": 12,
+      "cfg": 1.0,
+      "sampler_name": "er_sde",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "positive": [
+        "5",
+        0
+      ],
+      "negative": [
+        "6",
+        0
+      ],
+      "latent_image": [
+        "7",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "① 一步文生 360° 全景（RedMix 用 12 步，Turbo 用 8 步）"
+    }
+  },
+  "9": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "8",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "① 解码 2K 原始全景"
+    }
+  },
+  "10": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "9",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 0,
+      "y": 0
+    },
+    "_meta": {
+      "title": "② 裁剪左半幅 (0..1024)"
+    }
+  },
+  "11": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "9",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 1024,
+      "y": 0
+    },
+    "_meta": {
+      "title": "② 裁剪右半幅 (1024..2048)"
+    }
+  },
+  "12": {
+    "class_type": "EmptyImage",
+    "inputs": {
+      "width": 2048,
+      "height": 1024,
+      "batch_size": 1,
+      "color": 0
+    },
+    "_meta": {
+      "title": "② 创建 2048x1024 空白画布"
+    }
+  },
+  "13": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "12",
+        0
+      ],
+      "source": [
+        "11",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false
+    },
+    "_meta": {
+      "title": "② 将原右半幅贴到左侧"
+    }
+  },
+  "14": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "13",
+        0
+      ],
+      "source": [
+        "10",
+        0
+      ],
+      "x": 1024,
+      "y": 0,
+      "resize_source": false
+    },
+    "_meta": {
+      "title": "② 将原左半幅贴到右侧（原左右接缝现位于正中 x=1024）"
+    }
+  },
+  "15": {
+    "class_type": "SolidMask",
+    "inputs": {
+      "value": 0.0,
+      "width": 2048,
+      "height": 1024
+    },
+    "_meta": {
+      "title": "② 全黑底蒙版 (2048x1024)"
+    }
+  },
+  "16": {
+    "class_type": "SolidMask",
+    "inputs": {
+      "value": 1.0,
+      "width": 384,
+      "height": 1024
+    },
+    "_meta": {
+      "title": "② 中缝修补条 (宽 384px)"
+    }
+  },
+  "17": {
+    "class_type": "FeatherMask",
+    "inputs": {
+      "mask": [
+        "16",
+        0
+      ],
+      "left": 128,
+      "top": 0,
+      "right": 128,
+      "bottom": 0
+    },
+    "_meta": {
+      "title": "② 修补条左右羽化 128px"
+    }
+  },
+  "18": {
+    "class_type": "MaskComposite",
+    "inputs": {
+      "destination": [
+        "15",
+        0
+      ],
+      "source": [
+        "17",
+        0
+      ],
+      "x": 832,
+      "y": 0,
+      "operation": "add"
+    },
+    "_meta": {
+      "title": "② 中缝羽化蒙版 (x=832..1216)"
+    }
+  },
+  "19": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "14",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "② 中缝编码（保留原图内容）"
+    }
+  },
+  "20": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "40",
+        0
+      ],
+      "seed": 108,
+      "steps": 12,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 0.85,
+      "positive": [
+        "5",
+        0
+      ],
+      "negative": [
+        "6",
+        0
+      ],
+      "latent_image": [
+        "41",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "② 中缝重绘 (denoise 0.85；有痕迹调 0.7~0.95 或换 seed)"
+    }
+  },
+  "21": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "20",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "② 解码重绘结果"
+    }
+  },
+  "22": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "14",
+        0
+      ],
+      "source": [
+        "21",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "18",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "② 仅替换中缝区域，其余像素 100% 保留"
+    }
+  },
+  "23": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "22",
+        0
+      ],
+      "filename_prefix": "krea2_pano360_seam_check_"
+    },
+    "_meta": {
+      "title": "② 接缝自检图（观察画面正中是否完全无接缝）"
+    }
+  },
+  "24": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "22",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 1024,
+      "y": 0
+    },
+    "_meta": {
+      "title": "② 还原原左半幅"
+    }
+  },
+  "25": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "22",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 0,
+      "y": 0
+    },
+    "_meta": {
+      "title": "② 还原原右半幅"
+    }
+  },
+  "26": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "12",
+        0
+      ],
+      "source": [
+        "24",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false
+    },
+    "_meta": {
+      "title": "② 拼回左侧"
+    }
+  },
+  "27": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "26",
+        0
+      ],
+      "source": [
+        "25",
+        0
+      ],
+      "x": 1024,
+      "y": 0,
+      "resize_source": false
+    },
+    "_meta": {
+      "title": "② 还原无缝 2K 360° 全景图"
+    }
+  },
+  "28": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "55",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "width": 4608,
+      "height": 2048,
+      "crop": "disabled"
+    },
+    "_meta": {
+      "title": "③ 放大 2x (4608x2048，含两侧扩边)"
+    }
+  },
+  "29": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "28",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "③ 4K 编码"
+    }
+  },
+  "30": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "4",
+        0
+      ],
+      "seed": 42,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 0.25,
+      "positive": [
+        "5",
+        0
+      ],
+      "negative": [
+        "6",
+        0
+      ],
+      "latent_image": [
+        "29",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "③ 4K 细节精修 (低重绘 0.25 保持无缝结构)"
+    }
+  },
+  "31": {
+    "class_type": "VAEDecodeTiled",
+    "inputs": {
+      "samples": [
+        "30",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "tile_size": 1024,
+      "overlap": 128,
+      "temporal_size": 64,
+      "temporal_overlap": 8
+    },
+    "_meta": {
+      "title": "③ 分块解码（省显存）"
+    }
+  },
+  "32": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "64",
+        0
+      ],
+      "filename_prefix": "krea2_pano360_VR_4K_"
+    },
+    "_meta": {
+      "title": "③ 保存最终 4K 360° VR 全景图"
+    }
+  },
+  "40": {
+    "class_type": "DifferentialDiffusion",
+    "inputs": {
+      "model": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "② 差异扩散（按蒙版灰度渐变重绘）"
+    }
+  },
+  "41": {
+    "class_type": "SetLatentNoiseMask",
+    "inputs": {
+      "samples": [
+        "19",
+        0
+      ],
+      "mask": [
+        "18",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "② 设置中缝重绘区域"
+    }
+  },
+  "50": {
+    "class_type": "EmptyImage",
+    "inputs": {
+      "width": 2304,
+      "height": 1024,
+      "batch_size": 1,
+      "color": 0
+    },
+    "_meta": {
+      "title": "③ 环绕扩边画布 2304x1024"
+    }
+  },
+  "51": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "27",
+        0
+      ],
+      "x": 1920,
+      "y": 0,
+      "width": 128,
+      "height": 1024
+    },
+    "_meta": {
+      "title": "③ 取最右 128px"
+    }
+  },
+  "52": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "27",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 1024
+    },
+    "_meta": {
+      "title": "③ 取最左 128px"
+    }
+  },
+  "53": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "50",
+        0
+      ],
+      "source": [
+        "51",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false
+    },
+    "_meta": {
+      "title": "③ 右边缘补到左侧"
+    }
+  },
+  "54": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "53",
+        0
+      ],
+      "source": [
+        "27",
+        0
+      ],
+      "x": 128,
+      "y": 0,
+      "resize_source": false
+    },
+    "_meta": {
+      "title": "③ 放入全景主体"
+    }
+  },
+  "55": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "54",
+        0
+      ],
+      "source": [
+        "52",
+        0
+      ],
+      "x": 2176,
+      "y": 0,
+      "resize_source": false
+    },
+    "_meta": {
+      "title": "③ 左边缘补到右侧"
+    }
+  },
+  "60": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "31",
+        0
+      ],
+      "x": 256,
+      "y": 0,
+      "width": 4096,
+      "height": 2048
+    },
+    "_meta": {
+      "title": "③ 裁回 4096x2048 主体"
+    }
+  },
+  "61": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "31",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 2048
+    },
+    "_meta": {
+      "title": "③ 取左扩边（与主体开头连续）"
+    }
+  },
+  "62": {
+    "class_type": "SolidMask",
+    "inputs": {
+      "value": 1.0,
+      "width": 256,
+      "height": 2048
+    },
+    "_meta": {
+      "title": "③ 过渡蒙版"
+    }
+  },
+  "63": {
+    "class_type": "FeatherMask",
+    "inputs": {
+      "mask": [
+        "62",
+        0
+      ],
+      "left": 256,
+      "top": 0,
+      "right": 0,
+      "bottom": 0
+    },
+    "_meta": {
+      "title": "③ 0→1 横向渐变"
+    }
+  },
+  "64": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "60",
+        0
+      ],
+      "source": [
+        "61",
+        0
+      ],
+      "x": 3840,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "63",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "③ 环绕融合，首尾闭合"
+    }
+  },
+  "70": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "64",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "width": 2048,
+      "height": 2048
+    },
+    "_meta": {
+      "title": "④ 左半"
+    }
+  },
+  "71": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "64",
+        0
+      ],
+      "x": 2048,
+      "y": 0,
+      "width": 2048,
+      "height": 2048
+    },
+    "_meta": {
+      "title": "④ 右半"
+    }
+  },
+  "72": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "64",
+        0
+      ],
+      "source": [
+        "71",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false
+    },
+    "_meta": {
+      "title": "④ 右半移到左侧"
+    }
+  },
+  "73": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "72",
+        0
+      ],
+      "source": [
+        "70",
+        0
+      ],
+      "x": 2048,
+      "y": 0,
+      "resize_source": false
+    },
+    "_meta": {
+      "title": "④ 左半移到右侧"
+    }
+  },
+  "74": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "73",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "④ 4K 接缝自检（看正中）"
+    }
+  }
+}

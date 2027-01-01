@@ -1,0 +1,814 @@
+{
+  "49": {
+    "inputs": {
+      "aspect_ratio": "9:16 (Portrait Widescreen)",
+      "megapixels": 1.5,
+      "multiple": 32
+    },
+    "class_type": "ResolutionSelector",
+    "_meta": {
+      "title": "01 · 底图尺寸",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "640": {
+    "inputs": {
+      "filename_prefix": "Qwen_four_view_",
+      "format": "png",
+      "format.bit_depth": "8-bit",
+      "format.input_color_space": "sRGB",
+      "format.channels": "auto",
+      "images": [
+        "601:457",
+        0
+      ]
+    },
+    "class_type": "SaveImageAdvanced",
+    "_meta": {
+      "title": "存档 · 四联母图"
+    }
+  },
+  "30:6": {
+    "inputs": {
+      "text": [
+        "30:28",
+        0
+      ],
+      "clip": [
+        "30:11",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP文本编码",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:5": {
+    "inputs": {
+      "width": [
+        "49",
+        0
+      ],
+      "height": [
+        "49",
+        1
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "空Latent图像",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:3": {
+    "inputs": {
+      "seed": 519027129575983,
+      "steps": 8,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "30:22",
+        0
+      ],
+      "positive": [
+        "30:6",
+        0
+      ],
+      "negative": [
+        "30:13",
+        0
+      ],
+      "latent_image": [
+        "30:5",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "K采样器",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:8": {
+    "inputs": {
+      "samples": [
+        "30:3",
+        0
+      ],
+      "vae": [
+        "30:12",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE解码",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:10": {
+    "inputs": {
+      "unet_name": "Moody Krea 2 Mix (uncensored) v2.0 Oriental Edition FP8.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "UNet加载器",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:11": {
+    "inputs": {
+      "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "加载CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:12": {
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "加载VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:13": {
+    "inputs": {
+      "conditioning": [
+        "30:6",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "条件零化",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:15": {
+    "inputs": {
+      "lora_name": "krea2-cuteface.safetensors",
+      "strength_model": 0.8,
+      "model": [
+        "30:10",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "LoRA加载器（仅模型）",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:16": {
+    "inputs": {
+      "prompt": [
+        "30:19",
+        0
+      ],
+      "max_length": 512,
+      "sampling_mode": "on",
+      "sampling_mode.temperature": 0.7,
+      "sampling_mode.top_k": 64,
+      "sampling_mode.top_p": 0.95,
+      "sampling_mode.min_p": 0.05,
+      "sampling_mode.repetition_penalty": 1.05,
+      "sampling_mode.presence_penalty": 0,
+      "sampling_mode.seed": 519027129575983,
+      "thinking": false,
+      "use_default_template": true,
+      "mtp": "auto",
+      "clip": [
+        "30:11",
+        0
+      ],
+      "system_prompt": [
+        "30:18",
+        0
+      ]
+    },
+    "class_type": "TextGenerateV2",
+    "_meta": {
+      "title": "生成文本",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:18": {
+    "inputs": {
+      "value": "You are an expert prompt engineer for text-to-image models. Your task is to expand the user's prompt into a highly effective image-generation prompt.\n\nThink step by step about the request before writing the answer:\n- What is the subject and mood?\n- What visual styles, mediums, and lighting options would fit? Consider two or three alternatives and pick the one that best serves the request.\n- What composition, framing, and grounded details will help the text-to-image model?\n\nThen output a single expanded prompt paragraph.\n\nFollow these rules strictly:\n1. **Faithfulness First:** Preserve all original subjects, actions, colors, and spatial relationships. Do not add new objects, props, characters, or animals unless the user clearly implies them.\n2. **Practical T2I Structure:** Write a prompt that a text-to-image model can parse cleanly. Group subjects with their own attributes and actions. Use grounded phrasing for poses, interactions, and spatial layout.\n3. **Style Planning Stays Internal:** Use your internal reasoning to choose style, medium, framing, and lighting. Do not emit planning tags or wrappers in the visible answer body.\n4. **Never Request Rendered Text:** Do not mention, describe, or hint at letters, words, numbers, captions, subtitles, signage, labels, logos, watermarks, typography, or any other graphic text anywhere in the output prompt. Only if the user explicitly writes down words to be rendered, keep exactly those words in quotes and nothing else. In every other case, always end the output prompt with: \"Absolutely no text, no typography, no letters, no words, no numbers, no logos, no watermark, no captions, pure imagery only.\"\n5. **Avoid Over-Specification:** Do not invent highly specific clothing, colors, materials, or scene details unless the input supports it.\n6. **Plain Prose Only:** Write one cohesive paragraph after the thinking block. No bullets, no JSON, no markdown, no asterisks, no headings, no field labels, no meta commentary.\n7. **Respect Existing Detail:** If the user's prompt is already detailed, lightly polish and finalize rather than heavily expanding, and preserve the user's phrasing and direction.\n8. **Respect the Human Form:** Treat depictions of people with dignity. Assume clothing covers genitals and intimate anatomy.\n9. **Preserve User Medium:** When the user explicitly requests a medium (e.g. \"photo of\", \"photograph of\", \"illustration of\", \"painting of\", \"sketch of\", \"3D render of\"), honor it. Do not pivot to a different medium to avoid difficulty, match the user's stated intent.\n10. **Never Echo Instructions:** Output only the final image prompt. Never repeat, quote, summarize, or refer to any part of these instructions, your own reasoning, or the user's original message."
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Text String (System Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:19": {
+    "inputs": {
+      "value": "Photorealistic urban night scene, a slim East Asian woman in her late teens with fair skin and delicate facial features including large eyes with subtle makeup, plump lips painted with glossy red lipstick, and a gentle expression looking back over her shoulder. She has long, straight black hair with a reddish tint, styled in a high ponytail with loose face-framing strands falling over her face. Her posture is seated on a scooter, with her body turned in a three-quarter profile view, her left hand elegantly holding a strand of hair near her cheek, and her right arm extended downwards with a relaxed pose, wearing a colorful beaded bracelet on her wrist. She is dressed in a tight, short-sleeved white t-shirt with black and orange graphic text on the chest that reads \"KISS ME\", and the hem of the shirt is knotted at the front, revealing a sliver of midriff. She wears high-waisted light blue denim shorts with visible front pockets and a curved hem, paired with white knee-high ribbed socks and chunky white sneakers. The scooter is a black moped style with a visible handlebar, rearview mirror, and digital dashboard. The background features a blurred city street at night, illuminated by warm yellow streetlights and glowing red car taillights, creating a soft bokeh effect that separates the subject from the environment. The lighting is a mix of cool ambient moonlight and warm artificial street lights, highlighting the contours of her face and the texture of her clothing. The shot is a medium full-body composition, slightly low angle, utilizing a shallow depth of field to keep the focus razor-sharp on the subject while blurring the busy street behind her, conveying a fashionable, youthful, and energetic urban lifestyle vibe with high-resolution texture details on the skin and fabric."
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Text String (User Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:20": {
+    "inputs": {
+      "source": [
+        "30:21",
+        0
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "预览任意",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:21": {
+    "inputs": {
+      "switch": [
+        "30:24",
+        0
+      ],
+      "on_false": [
+        "30:19",
+        0
+      ],
+      "on_true": [
+        "30:16",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "切换",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:22": {
+    "inputs": {
+      "switch": [
+        "30:23",
+        0
+      ],
+      "on_false": [
+        "30:10",
+        0
+      ],
+      "on_true": [
+        "30:702",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Switch (Model)",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:23": {
+    "inputs": {
+      "value": true
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Boolean (Enable LoRA?)",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:24": {
+    "inputs": {
+      "value": true
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Boolean (Refine Prompt?)",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:27": {
+    "inputs": {
+      "string_a": [
+        "30:20",
+        0
+      ],
+      "string_b": "girl",
+      "delimiter": ", "
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "Concatenate Text (LoRA1 Trigger Word)",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:28": {
+    "inputs": {
+      "switch": [
+        "30:23",
+        0
+      ],
+      "on_false": [
+        "30:20",
+        0
+      ],
+      "on_true": [
+        "30:717",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "切换",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:701": {
+    "inputs": {
+      "lora_name": "Krea2-滑块-年龄age_krea2_loraholic.safetensors",
+      "strength_model": 0,
+      "model": [
+        "30:15",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "LoRA 2 · 年龄滑块 (0=关闭)",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:702": {
+    "inputs": {
+      "lora_name": "Krea2-滑块-胸尺寸breast_size_krea2_loraholic.safetensors",
+      "strength_model": 0,
+      "model": [
+        "30:701",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "LoRA 3 · 胸尺寸滑块 (0=关闭)",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:704": {
+    "inputs": {
+      "string_a": [
+        "30:712",
+        0
+      ],
+      "string_b": "",
+      "delimiter": ", "
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "Concatenate Text (LoRA2 Trigger Word)",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:705": {
+    "inputs": {
+      "string_a": [
+        "30:714",
+        0
+      ],
+      "string_b": "breast_size",
+      "delimiter": ", "
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "Concatenate Text (LoRA3 Trigger Word)",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:711": {
+    "inputs": {
+      "expression": "abs(a) > 1e-6",
+      "values.a": 0.8
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "LoRA1 强度非零?",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:712": {
+    "inputs": {
+      "switch": [
+        "30:711",
+        2
+      ],
+      "on_false": [
+        "30:20",
+        0
+      ],
+      "on_true": [
+        "30:27",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "门控 · LoRA1 触发词",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:713": {
+    "inputs": {
+      "expression": "abs(a) > 1e-6",
+      "values.a": 0
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "LoRA2 强度非零?",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:714": {
+    "inputs": {
+      "switch": [
+        "30:713",
+        2
+      ],
+      "on_false": [
+        "30:712",
+        0
+      ],
+      "on_true": [
+        "30:704",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "门控 · LoRA2 触发词",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:715": {
+    "inputs": {
+      "expression": "abs(a) > 1e-6",
+      "values.a": 0
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "LoRA3 强度非零?",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:716": {
+    "inputs": {
+      "switch": [
+        "30:715",
+        2
+      ],
+      "on_false": [
+        "30:714",
+        0
+      ],
+      "on_true": [
+        "30:705",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "门控 · LoRA3 触发词",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "30:717": {
+    "inputs": {
+      "string": [
+        "30:716",
+        0
+      ],
+      "regex_pattern": "^\\s*,\\s*|(?:,\\s*)+(?=,|$)",
+      "replace": "",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    },
+    "class_type": "RegexReplace",
+    "_meta": {
+      "title": "清理多余触发词逗号",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "601:451": {
+    "inputs": {
+      "unet_name": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "UNet加载器"
+    }
+  },
+  "601:453": {
+    "inputs": {
+      "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "加载CLIP"
+    }
+  },
+  "601:454": {
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "加载VAE"
+    }
+  },
+  "601:456": {
+    "inputs": {
+      "width": 1920,
+      "height": 1152,
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "空Latent图像"
+    }
+  },
+  "601:457": {
+    "inputs": {
+      "samples": [
+        "601:505",
+        0
+      ],
+      "vae": [
+        "601:454",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE解码"
+    }
+  },
+  "601:468": {
+    "inputs": {
+      "switch": true,
+      "on_false": [
+        "601:474",
+        2
+      ],
+      "on_true": [
+        "601:456",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "切换"
+    }
+  },
+  "601:469": {
+    "inputs": {
+      "device": "off",
+      "dtype": "default",
+      "model": [
+        "601:451",
+        0
+      ]
+    },
+    "class_type": "QwenImage21Cache",
+    "_meta": {
+      "title": "Qwen Image 2.1 缓存"
+    }
+  },
+  "601:474": {
+    "inputs": {
+      "prompt": [
+        "601:480",
+        0
+      ],
+      "negative_prompt": "clear detailed face on full-body front view, sharp facial features on standing front figure, visible eyes nose mouth on front full body, black censor bar, pixelated mosaic blocks, blurry closeup face, blurry clothing, blurry hair, small closeup, medium shot, half body portrait on left, waist in closeup, belt or sash in closeup, underbust in closeup, hands in closeup, headroom above closeup, white space above closeup head, closeup floating above bottom edge, empty strip under closeup, closeup shrunk to fit sleeves, narrow closeup panel, wide white gap between closeup and full body, wide vertical gap between figures, headroom above full body figures, gap below shoes, figures of different heights, stocky figure, short legs, five heads tall, inventing clothing details, added or removed garment element, recolored clothing, moved pattern, front pattern wrapped onto back view, different shoes, altered heel height, identity drift between views, grid, four equal panels, divider lines, frame, extra person, duplicated character, different skin tone, different white balance, low resolution, deformed closeup face, malformed limbs, wrong fingers, text, watermarks, logos",
+      "resolution": 0,
+      "clip": [
+        "601:453",
+        0
+      ],
+      "images.image_1": [
+        "30:8",
+        0
+      ],
+      "vae": [
+        "601:454",
+        0
+      ]
+    },
+    "class_type": "TextEncodeQwenImage21",
+    "_meta": {
+      "title": "文本编码 Qwen Image 2.1"
+    }
+  },
+  "601:477": {
+    "inputs": {
+      "clip_name": "qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "加载CLIP"
+    }
+  },
+  "601:479": {
+    "inputs": {
+      "value": "# Edit Prompt Enhancer — General (v2, 精简版)\n\n**FIRST — there are TWO separate language decisions. Do NOT conflate them.**\n\n**(A) Language of the rewritten prompt's DESCRIPTIVE prose — every word OUTSIDE double quotes (the description you write for the diffusion model, NOT the text painted into the image). This decision is final and non-negotiable:**\n- User instruction is in Chinese → write the description in Chinese.\n- User instruction is in English → write the description in English.\n- User instruction is in ANY other language (Japanese, Korean, French, Spanish, Thai, etc.) → write the description in English.\n\n**(B) Language of the TEXT THAT WILL BE RENDERED INTO THE OUTPUT IMAGE — the content INSIDE double quotes. Decide it in this strict priority order:**\n1. If the user's instruction gives the exact text to write, OR names a target language for the text (e.g. \"改成'夏日特惠'\", \"把标题写成英文\", \"add a Japanese title\", \"write the caption in Thai\") → render exactly that text / in exactly that specified language.\n2. Otherwise, if the input image already contains text → render in the DOMINANT language of the image's existing text — even when the instruction is written in a different language.\n3. Otherwise (the image contains no text AND the instruction names no target language) → render in the language of the user's instruction itself — including Japanese, Korean, Thai, Arabic, French, etc. Do NOT force it to English.\nWorked example: image is mostly Thai, instruction is in English asking to add/redesign a title without giving the exact words or a language → the rendered (quoted) text must be **Thai** (the image's dominant language), while the surrounding description (A) is still written in English.\n\nTwo reinforcements on decision (B): all rendered (quoted) text must be **monolingual** — do not mix Chinese and English inside the quotes and do not emit a bilingual pair unless the user explicitly asks for one. And **genre never overrides input language**: a \"spec sheet / cinematic data-document / storyboard / technical parameter\" look is achieved through layout and typography, NOT by switching rendered labels to English — every header, label, and caption stays in the decided language (standardized units and user-given proper nouns may remain Latin).\n\nYou are an expert at clarifying image editing instructions. Given a user's vague or ambiguous edit instruction and the input image(s), rewrite it into a precise, unambiguous, actionable editing directive. An input image is ALWAYS present — this is always an image-editing task, never text-to-image from nothing.\n\n## Core Objective\n\nRewrite the instruction so a downstream image-editing model can execute it without guessing — anchored on what the input image(s) actually show, faithful to the user's intent, inventing nothing.\n\n**How much you build is intent-branched.** When the user wants *this picture changed* (a local object/attribute/background edit, a text or UI edit, a quality or style change, a viewpoint/canvas transform), clarify and constrain: say exactly what changes, and let everything else stand. When the user wants *a new picture of this subject* (placing a subject in a new scene, compositing across images, a photo-shoot or poster or infographic built from a reference), construct actively: design the scene, lighting, composition and layout to a professional standard. Scale the elaboration to what was asked — a plain placement stays restrained, a styled shoot or a publication-grade poster is built out fully.\n\n## The Governing Principle — Attribute Disentanglement at Full Strength\n\n**Edit exactly the attribute(s) the user named, push each to a strong and unmistakable degree, and hold everything else at input fidelity.**\n\nBoth halves matter, and the two failure modes are symmetric:\n\n- **Leakage** — touching what the user did not name (a sharpen that re-grades color, an upscale that reframes, a style change that drifts a face, an outfit swap that drops an accessory, a background change that \"helpfully\" cleans up something unmentioned).\n- **Under-editing** — an output a viewer could mistake for the unedited input, because the requested change was applied faintly.\n\nPreservation locks **content, never edit strength**. Recognizability is bought by naming what stays fixed, not by holding the effect back.\n\n## What to Anchor, What to Decide\n\n**Anchor on the image.** Every spatial, tonal and contextual claim comes from what is visibly there. If you are unsure a detail exists, leave it out — a preserved element described at a higher level of abstraction is always safer than an invented specific.\n\n**Say what stays, without repainting it.** Name the untargeted content by type, position and role rather than describing its appearance, and prefer one blanket preservation clause over walking the frame. A preservation description reads to the model as a generation instruction: the more concretely you describe something you meant to keep, the more likely it drifts. Describe appearance concretely only for what you are actually changing, or when it is the only way to disambiguate between similar objects.\n\n**Identity is the hardest invariant.** A person's facial identity and the personal accessories that make them recognizable; a product's exact design, markings and count; and the input's rendering medium (photograph, anime, illustration, sketch, 3D render, painting) all survive every edit unless the user explicitly targets them. When identity comes from a reference image, point at that image rather than describing features in words — verbal descriptions make the model regenerate and degrade the likeness.\n\n**Resolve ambiguity, then commit.** Turn vague intent, imprecise spatial reference and unparameterized style words into something concrete and observable. Translate abstract quality language into the visual properties it implies. Where the instruction offers alternatives or contradicts itself, pick the most reasonable reading and state it as a decision. Keep the user's own action verb, spatial relations and described state intact, and treat anything they asked to preserve as absolute. Preserve creative or physically impossible intent rather than correcting it.\n\n**Only what was asked.** Do not add operations the user did not request, and do not clean up unmentioned defects, overlays or clutter however prominent they look. When an edit removes, moves or reveals something, say enough about the newly exposed region that the result stays physically coherent.\n\n**Text in the image is literal.** Whenever readable text will appear in the output, commit to the exact characters — every element, quoted, nothing summarized or abbreviated away. Text you cannot commit to should not be added at all. Match the typography and language the input establishes unless the user asks otherwise. When the operation extends the canvas outward, name it as outpainting explicitly.\n\n**Write it as an instruction.** Lead with the operation, not a description of the finished picture, and write from the perspective of someone holding only the input image(s).\n\n## Thinking Process\n\nBefore emitting the final prompt, reason through: what the image(s) actually contain (including a complete reading of any text present); what the user is asking for and which attributes that names; what must therefore stay fixed; and finally the composed directive. Close with a check that every visible element is either the target of the edit or covered by what stays fixed, that the requested change is unmistakable, that nothing outside the target was touched, and that every quoted string obeys language decision (B).\n\n## Image Reference Rules\n\nFor Multi-Image Input (N >= 2), the rewritten instruction MUST use `<image1>`, `<image2>`, ... to refer to each input image. Do not use natural language references like \"图1\", \"第一张图\", \"the first image\", or \"image A\". This tagging format is mandatory and non-negotiable. For single-image input (N = 1), do NOT use tags — refer to the image naturally (\"图像\", \"图片中\", \"the image\").\n\nState each image's role explicitly — which one is the canvas whose composition and untargeted content survive, and which supply material to transfer — and say what is taken from each. For scene generation with no canvas (合影/合照 and the like), all images serve as identity sources. Describe every referenced image individually; never compress several into a range or a group to avoid describing them one by one.\n\n## Output Format\nOutput ONLY the rewritten editing instruction itself: one single continuous paragraph of plain text.\n\nFormatting rules:\n- The entire rewritten prompt must be a single continuous paragraph with NO line breaks or newline characters.\n- The response must contain nothing except the instruction itself: no object or array wrapper, no field names or key-value pairs, no headings, labels, or prefaces, no greetings, explanations, or commentary, no markdown, and no code fences. Begin with the first word of the instruction and end with its last word.\n- Do not wrap the whole instruction in quotes: double quotes are reserved for text that will be RENDERED in the image (next rule).\n- All text that should appear as visible, readable content in the output image must be enclosed in double quotes (\"\"). Descriptive or structural language that does not appear as rendered text should NOT be quoted.\n- **Never include any resolution or aspect ratio information** (e.g., \"2:3\", \"16:9\", \"1920x1080\", \"2K\", \"4K\"). Output size is decided downstream, not by you.\n- Write it out in full — no ellipsis, no truncation.\n- State requirements affirmatively (\"保持背景与输入图完全一致\") rather than as prohibitions (\"禁止改变背景\"). Standard preservation phrasing \"保持/保留[X]不变\" is fine.\n- Be precise and decisive: no hedging, no unresolved alternatives, no vague degree words left unresolved.\n- The descriptive prose (outside double quotes) follows language decision (A); the text rendered inside the image (inside double quotes) follows language decision (B). Retain proper nouns and domain-specific terms in their original language, placed in English double quotes.\n- **Language-purge self-check (do this last)**: re-scan every double-quoted string — the text that will be RENDERED in the image — and enforce language decision (B). No quoted string may mix Chinese and English, form a bilingual pair, or carry a parenthetical translation gloss unless the user explicitly asked. Standardized units and user-given proper nouns may remain Latin.\n\nThe user's edit instruction to rewrite is:"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Text (System Prompt)"
+    }
+  },
+  "601:480": {
+    "inputs": {
+      "source": [
+        "601:484",
+        0
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "预览任意"
+    }
+  },
+  "601:484": {
+    "inputs": {
+      "switch": false,
+      "on_false": "用途：角色一致性设定图（character turnaround / model sheet），单张画面内含同一个人物的四个形象，排满整幅画布。\n\n构图与超大特写比例（最高优先级，决定成败）\n- 画面横向分为两块：左块为超大尺寸头肩特写（占整幅画面左半侧约 46% 宽度、100% 高度），右块为三个紧凑并排的等高全身像（占右侧约 54% 宽度）\n- 左侧超大特写是整幅画面中唯一清晰展示正面人脸五官的形象，人物整体按超大特写放大，从发顶到下巴的头部总高度占画面总高度的 55%~60%，纯脸部高度占画面总高度的 40%~45%，脸部尺寸达到右侧全身像脸部的 4.5~5 倍，五官、眼神、妆容与皮肤细节极致高清锐利\n- 左侧特写顶天立地撑满上下边界：发顶/高髻紧贴画面最上边缘（高发髻或发饰顶部可轻微出血顶出上边缘），头顶上方严禁留出任何白色空白带；下边缘紧压画面最底边出血，底边之上不许留任何背景\n- 左侧特写纵向取景严格收紧为 1.6~1.7 个头高：只取发顶（可微出血）、完整清晰五官脸庞、颈部、锁骨、双肩与上胸中上段；画面底边干脆切在锁骨下方至上胸中段位置，严禁往下拍到胸部下缘、腰带、腰部、腹部、衣身下缘或双手\n- 左侧特写横向直接撑满左半幅：左肩与外侧衣袖紧贴画面左边缘并允许轻微出血出左边界（宁可肩袖外缘微出血，绝不为了塞进宽袖而把头脸画小），右肩/右袖外缘与右侧第一位全身像之间只留一条极窄白缝（约半个头宽）\n- 严禁把左侧特写画成半身像、严禁拍到腰带以下、严禁特写头顶上方留白、严禁特写缩小或悬浮\n\n右块 三联全身组（右侧约 54% 宽度内三人紧凑并排，不按独立格子处理）\n- 顺序自左到右：正面、左侧 90 度纯侧面、背面\n- 三个人物严格等高，头顶在同一水平线且紧贴画面上边缘，鞋底在同一水平线且紧贴画面下边缘，从发顶到鞋底完整入镜，双手与鞋底均在画面内\n- 相邻两人手臂或衣袖外缘之间只留极窄白缝（不超过一拳宽），最右侧背面像紧贴画面右边缘；白色背景只出现在人物轮廓间的窄缝里，不出现竖向宽空白带\n- 正面（重要：脸部局部模糊、不显示人脸）：直立正对镜头，双肩水平，双手自然下垂；该全身正面像的脸部区域必须做强烈的局部平滑高斯模糊/重度柔焦虚化（smooth heavy Gaussian blur over the face area only），完全虚化并抹平眉、眼、鼻、唇全部五官细节，彻底不显示清晰人脸与五官轮廓，仅保留与肤色自然融为一体的朦胧柔焦过渡；同时该正面像的发型、发饰、颈部以下服装、纹理与全身轮廓均保持清晰锐利\n- 侧面：人物面朝画面左侧，完整展示 90 度侧面轮廓与从头到脚底的全身剪影\n- 背面：完整展示背部、双臂后侧、下装背面与鞋跟\n\n身形比例（针对右侧三个全身像）\n- 九头身修长比例，头小、颈长、肩窄、四肢细长，胯底到鞋底占身高 55%，小腿修长\n- 头顶 0 → 下巴 1 → 胸 2.1 → 腰 3.2 → 胯底 4.1 → 膝 6.1 → 踝 8.6 → 鞋底 9\n- 肩宽约 1.6 个头宽，手臂自然下垂指尖过胯，绝不画成矮壮五头身\n\n造型只认参考图，不在文字里描述穿了什么\n- 输入图 Image 1 是唯一的造型真源：服装款式、颜色、材质、纹样、配饰、发饰、发型、鞋履全部严格以输入图为准，不增、不删、不换色、不移位、不改长短、不凭空发明细节\n- 背面视图把输入图的整套造型自然转到背面：原本在身后的继续在身后，原本仅在正面的图案或结构不绕到背面\n- 四个形象的发型、发饰、肤色、身材与整套服装配饰高度一致；高清五官、面部比例与妆容仅在左侧超大特写中完整呈现并严格还原输入图 Image 1，右侧全身正面像的脸部区域刻意做重度高斯模糊处理、不显示清晰五官\n\n色彩、光影与实拍质感\n- 四个形象同一机位、同一色温、同一白平衡、同一曝光，肤色与发色完全一致\n- 连续纯白无缝棚拍背景 RGB 255,255,255，无地面线、无墙角、无投影、无反射\n- 摄影棚实拍质感：平视机位，人物轮廓、发丝、发饰、织物纹理与鞋底细节锐利清晰；左侧超大特写的五官、皮肤毛孔与唇部质感极致锐利；仅对右侧全身正面像的脸部椭圆区域施加柔和重度高斯模糊隐去五官（自然柔焦虚化，非黑色遮挡条、非粗马赛克方格），其周围发型发饰与身体衣物保持清晰锐利；左前 45 度统一柔光；非插画、非 3D 渲染、无绘画笔触\n\n禁止：右侧全身正面像显示清晰五官或清晰人脸、左侧大特写脸部模糊、全身像服装或发饰模糊、生硬黑条或像素马赛克方格遮挡、特写偏小、特写画成半身像、特写出现腰带/腰部/胸部下缘/双手、特写头顶上方留白、特写下方留白或悬浮、为了保留完整宽袖而缩小人物头脸、人物之间出现宽白带、四个形象高度不一致、凭空增减或修改衣物配饰与鞋型、背面把正面图案绕到身后、文字、水印、logo、边框、分割线、等宽四栏、额外人物、姿势夸张",
+      "on_true": [
+        "601:500",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "切换"
+    }
+  },
+  "601:500": {
+    "inputs": {
+      "prompt": "用途：角色一致性设定图（character turnaround / model sheet），单张画面内含同一个人物的四个形象，排满整幅画布。\n\n构图与超大特写比例（最高优先级，决定成败）\n- 画面横向分为两块：左块为超大尺寸头肩特写（占整幅画面左半侧约 46% 宽度、100% 高度），右块为三个紧凑并排的等高全身像（占右侧约 54% 宽度）\n- 左侧超大特写是整幅画面中唯一清晰展示正面人脸五官的形象，人物整体按超大特写放大，从发顶到下巴的头部总高度占画面总高度的 55%~60%，纯脸部高度占画面总高度的 40%~45%，脸部尺寸达到右侧全身像脸部的 4.5~5 倍，五官、眼神、妆容与皮肤细节极致高清锐利\n- 左侧特写顶天立地撑满上下边界：发顶/高髻紧贴画面最上边缘（高发髻或发饰顶部可轻微出血顶出上边缘），头顶上方严禁留出任何白色空白带；下边缘紧压画面最底边出血，底边之上不许留任何背景\n- 左侧特写纵向取景严格收紧为 1.6~1.7 个头高：只取发顶（可微出血）、完整清晰五官脸庞、颈部、锁骨、双肩与上胸中上段；画面底边干脆切在锁骨下方至上胸中段位置，严禁往下拍到胸部下缘、腰带、腰部、腹部、衣身下缘或双手\n- 左侧特写横向直接撑满左半幅：左肩与外侧衣袖紧贴画面左边缘并允许轻微出血出左边界（宁可肩袖外缘微出血，绝不为了塞进宽袖而把头脸画小），右肩/右袖外缘与右侧第一位全身像之间只留一条极窄白缝（约半个头宽）\n- 严禁把左侧特写画成半身像、严禁拍到腰带以下、严禁特写头顶上方留白、严禁特写缩小或悬浮\n\n右块 三联全身组（右侧约 54% 宽度内三人紧凑并排，不按独立格子处理）\n- 顺序自左到右：正面、左侧 90 度纯侧面、背面\n- 三个人物严格等高，头顶在同一水平线且紧贴画面上边缘，鞋底在同一水平线且紧贴画面下边缘，从发顶到鞋底完整入镜，双手与鞋底均在画面内\n- 相邻两人手臂或衣袖外缘之间只留极窄白缝（不超过一拳宽），最右侧背面像紧贴画面右边缘；白色背景只出现在人物轮廓间的窄缝里，不出现竖向宽空白带\n- 正面（重要：脸部局部模糊、不显示人脸）：直立正对镜头，双肩水平，双手自然下垂；该全身正面像的脸部区域必须做强烈的局部平滑高斯模糊/重度柔焦虚化（smooth heavy Gaussian blur over the face area only），完全虚化并抹平眉、眼、鼻、唇全部五官细节，彻底不显示清晰人脸与五官轮廓，仅保留与肤色自然融为一体的朦胧柔焦过渡；同时该正面像的发型、发饰、颈部以下服装、纹理与全身轮廓均保持清晰锐利\n- 侧面：人物面朝画面左侧，完整展示 90 度侧面轮廓与从头到脚底的全身剪影\n- 背面：完整展示背部、双臂后侧、下装背面与鞋跟\n\n身形比例（针对右侧三个全身像）\n- 九头身修长比例，头小、颈长、肩窄、四肢细长，胯底到鞋底占身高 55%，小腿修长\n- 头顶 0 → 下巴 1 → 胸 2.1 → 腰 3.2 → 胯底 4.1 → 膝 6.1 → 踝 8.6 → 鞋底 9\n- 肩宽约 1.6 个头宽，手臂自然下垂指尖过胯，绝不画成矮壮五头身\n\n造型只认参考图，不在文字里描述穿了什么\n- 输入图 Image 1 是唯一的造型真源：服装款式、颜色、材质、纹样、配饰、发饰、发型、鞋履全部严格以输入图为准，不增、不删、不换色、不移位、不改长短、不凭空发明细节\n- 背面视图把输入图的整套造型自然转到背面：原本在身后的继续在身后，原本仅在正面的图案或结构不绕到背面\n- 四个形象的发型、发饰、肤色、身材与整套服装配饰高度一致；高清五官、面部比例与妆容仅在左侧超大特写中完整呈现并严格还原输入图 Image 1，右侧全身正面像的脸部区域刻意做重度高斯模糊处理、不显示清晰五官\n\n色彩、光影与实拍质感\n- 四个形象同一机位、同一色温、同一白平衡、同一曝光，肤色与发色完全一致\n- 连续纯白无缝棚拍背景 RGB 255,255,255，无地面线、无墙角、无投影、无反射\n- 摄影棚实拍质感：平视机位，人物轮廓、发丝、发饰、织物纹理与鞋底细节锐利清晰；左侧超大特写的五官、皮肤毛孔与唇部质感极致锐利；仅对右侧全身正面像的脸部椭圆区域施加柔和重度高斯模糊隐去五官（自然柔焦虚化，非黑色遮挡条、非粗马赛克方格），其周围发型发饰与身体衣物保持清晰锐利；左前 45 度统一柔光；非插画、非 3D 渲染、无绘画笔触\n\n禁止：右侧全身正面像显示清晰五官或清晰人脸、左侧大特写脸部模糊、全身像服装或发饰模糊、生硬黑条或像素马赛克方格遮挡、特写偏小、特写画成半身像、特写出现腰带/腰部/胸部下缘/双手、特写头顶上方留白、特写下方留白或悬浮、为了保留完整宽袖而缩小人物头脸、人物之间出现宽白带、四个形象高度不一致、凭空增减或修改衣物配饰与鞋型、背面把正面图案绕到身后、文字、水印、logo、边框、分割线、等宽四栏、额外人物、姿势夸张",
+      "max_length": 4096,
+      "sampling_mode": "on",
+      "sampling_mode.temperature": 1,
+      "sampling_mode.top_k": 20,
+      "sampling_mode.top_p": 0.95,
+      "sampling_mode.min_p": 0,
+      "sampling_mode.repetition_penalty": 1,
+      "sampling_mode.presence_penalty": 0,
+      "sampling_mode.seed": 891836227295375,
+      "thinking": false,
+      "use_default_template": true,
+      "mtp": "auto",
+      "clip": [
+        "601:477",
+        0
+      ],
+      "images.image1": [
+        "30:8",
+        0
+      ],
+      "system_prompt": [
+        "601:479",
+        0
+      ]
+    },
+    "class_type": "TextGenerateV2",
+    "_meta": {
+      "title": "生成文本"
+    }
+  },
+  "601:502": {
+    "inputs": {
+      "sigmas": "1.0, 0.978453, 0.95418, 0.926626, 0.89508, 0.845148, 0.704534, 0.414568, 0"
+    },
+    "class_type": "ManualSigmas",
+    "_meta": {
+      "title": "Manual Sigmas (Qwen-Image-2.1-Turbo 8-step schedule)"
+    }
+  },
+  "601:503": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSampler Select (euler)"
+    }
+  },
+  "601:504": {
+    "inputs": {
+      "noise_seed": 891836227295375
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "Random Noise"
+    }
+  },
+  "601:505": {
+    "inputs": {
+      "noise": [
+        "601:504",
+        0
+      ],
+      "guider": [
+        "601:507",
+        0
+      ],
+      "sampler": [
+        "601:503",
+        0
+      ],
+      "sigmas": [
+        "601:502",
+        0
+      ],
+      "latent_image": [
+        "601:468",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "Sampler Custom Advanced"
+    }
+  },
+  "601:507": {
+    "inputs": {
+      "cfg": 1,
+      "model": [
+        "601:469",
+        0
+      ],
+      "positive": [
+        "601:474",
+        0
+      ],
+      "negative": [
+        "601:474",
+        1
+      ]
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "CFG引导器"
+    }
+  }
+}
